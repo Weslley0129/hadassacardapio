@@ -45,7 +45,7 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.05}
 .top::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 0%,rgba(214,25,95,.45),transparent 70%),radial-gradient(40% 60% at 0% 100%,rgba(242,184,75,.18),transparent 70%)}
 .top .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:28px;padding-bottom:44px}
 .brandrow{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.logo{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.4vw,30px);-webkit-text-stroke:1.5px var(--berry);paint-order:stroke fill;text-shadow:0 0 1px var(--berry),0 2px 10px rgba(214,25,95,.45);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo img{width:76px;height:76px;border-radius:50%;background:#fff;object-fit:contain;padding:3px;box-shadow:0 0 0 3px var(--gold),0 8px 22px rgba(0,0,0,.35)}
 .logo{gap:14px}
 .open{font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px}

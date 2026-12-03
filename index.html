@@ -315,6 +315,7 @@ td.r { text-align: right; font-family: var(--f-mono); }
 
 /* ---------- App no celular ---------- */
 .install-bar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 18px; background: var(--ink); color: #fff; box-shadow: 0 14px 40px rgba(0,0,0,.28); max-width: 520px; margin: 0 auto; }
+body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
 .install-bar img { width: 44px; height: 44px; border-radius: 12px; background: #fff; flex: none; }
 .install-bar div { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; }
 .install-bar div > b { display: block; font-size: 15px; }
@@ -994,9 +995,9 @@ td.r { text-align: right; font-family: var(--f-mono); }
     const items = prod.list.map((p) => `<button class="pitem${p.active ? "" : " off"}" data-pedit="${esc(p.id)}">
         <img src="${esc(p.photo_url || "")}" alt="" loading="lazy">
         <span><b>${esc(p.name)}</b><small>${esc(pcatName(p.category))} · ${p.active ? "no cardápio" : "escondido"}</small></span>
-        <span class="pr">${fmt.format(p.price)}</span></button>`).join("");
+        <span class="pr">${p.price == null ? esc(p.price_label || "Sob consulta") : fmt.format(p.price)}</span></button>`).join("");
     view.innerHTML = `<button class="go accept" data-pact="new">${icon("i-plus")}Cadastrar produto</button>
-      <p class="hint">${icon("i-info")}<span>Os produtos cadastrados aqui aparecem no cardápio do site. Na 99Food, cadastre também pelo portal.</span></p>
+      <p class="hint">${icon("i-info")}<span>Este é o cardápio do site. O que você muda aqui aparece em cardapio-doces-hadassa.vercel.app em até 1 minuto. Na 99Food, o cadastro continua pelo portal.</span></p>
       ${!prod.loaded ? `<div class="pempty">Carregando produtos…</div>` : items ? `<div class="plist">${items}</div>` : `<div class="pempty">Nenhum produto cadastrado ainda.<br>Toque em <b>Cadastrar produto</b> para começar.</div>`}`;
   }
 
@@ -1016,7 +1017,7 @@ td.r { text-align: right; font-family: var(--f-mono); }
         <small>A foto é recortada em quadrado automaticamente. Use luz natural e fundo limpo.</small>
       </div>
       <label class="field">Nome do produto<input id="pName" maxlength="80" value="${esc(p.name || "")}" placeholder="Ex.: Bolo de Pote de Ninho"></label>
-      <label class="field">Valor
+      <label class="field">Valor <small style="display:inline;font-weight:500">(vazio = "Consultar valor" no site)</small>
         <div class="money-in"><span>R$</span><input id="pPrice" inputmode="decimal" value="${p.price ? String(p.price.toFixed(2)).replace(".", ",") : ""}" placeholder="0,00"></div>
       </label>
       <label class="field">Categoria<select id="pCat">${PCATS.map(([c, n]) => `<option value="${c}"${(p.category || "copos") === c ? " selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -1066,9 +1067,9 @@ td.r { text-align: right; font-family: var(--f-mono); }
     if (a === "save") {
       if (prod.busy) return;
       const p = prod.editing || {};
-      const name = $("#pName").value.trim(), price = parsePrice($("#pPrice").value);
+      const name = $("#pName").value.trim(), rawPrice = $("#pPrice").value.trim(), price = rawPrice ? parsePrice(rawPrice) : null;
       if (name.length < 2) { toast("Informe o nome do produto.", true); $("#pName").focus(); return; }
-      if (!(price > 0)) { toast("Informe o valor, por exemplo 23,50.", true); $("#pPrice").focus(); return; }
+      if (rawPrice && !(price > 0)) { toast("Valor inválido. Use, por exemplo, 23,50.", true); $("#pPrice").focus(); return; }
       if (!p.id && !prod.photo) { toast("Tire ou anexe uma foto do produto.", true); return; }
       const body = { action: "save", id: p.id, name, price, category: $("#pCat").value, description: $("#pDesc").value.trim(), active: $("#pActive").checked };
       if (prod.photo) body.photo = prod.photo;
@@ -1078,7 +1079,7 @@ td.r { text-align: right; font-family: var(--f-mono); }
         const i = prod.list.findIndex((x) => x.id === d.product.id);
         if (i >= 0) prod.list[i] = d.product; else prod.list.unshift(d.product);
         prod.busy = false; prod.editing = null; prod.photo = null; renderProdList();
-        toast(p.id ? "Produto atualizado." : "Produto cadastrado. Já aparece no cardápio do site.");
+        toast(p.id ? "Produto atualizado no cardápio." : "Produto cadastrado no cardápio.");
       } catch (err) { prod.busy = false; renderProdFormKeep(body); toast("Não salvou: " + err.message, true); }
     }
   });

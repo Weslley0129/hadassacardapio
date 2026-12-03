@@ -997,7 +997,7 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
         <span><b>${esc(p.name)}</b><small>${esc(pcatName(p.category))} · ${p.active ? "no cardápio" : "escondido"}</small></span>
         <span class="pr">${p.price == null ? esc(p.price_label || "Sob consulta") : fmt.format(p.price)}</span></button>`).join("");
     view.innerHTML = `<button class="go accept" data-pact="new">${icon("i-plus")}Cadastrar produto</button>
-      <p class="hint">${icon("i-info")}<span>Este é o cardápio do site. O que você muda aqui aparece em cardapio-doces-hadassa.vercel.app em até 1 minuto. Na 99Food, o cadastro continua pelo portal.</span></p>
+      <p class="hint">${icon("i-info")}<span>Aqui você edita o cardápio <b>cardapio-doces-hadassa.vercel.app</b>. O que mudar aparece no site em até 1 minuto.</span></p>
       ${!prod.loaded ? `<div class="pempty">Carregando produtos…</div>` : items ? `<div class="plist">${items}</div>` : `<div class="pempty">Nenhum produto cadastrado ainda.<br>Toque em <b>Cadastrar produto</b> para começar.</div>`}`;
   }
 

@@ -424,9 +424,8 @@ function spy(){
   document.querySelectorAll(".cat").forEach(function(a){a.setAttribute("aria-current",a.dataset.c===cur?"true":"false")});
 }
 function renderMosaic(){
-  var ids=["bolo-festa","copo-felicidade-1","bombom-morango-1","pote-cenoura-1","bolo-chocolate-1"];
-  var owner={"bolo-festa":"bolo-festa","copo-felicidade-1":"copo-felicidade","bombom-morango-1":"bombom-morango","pote-cenoura-1":"cenoura-pote","bolo-chocolate-1":"bolo-chocolate"};
-  $("#mosaic").innerHTML=ids.map(function(i){var p=byId[owner[i]];return '<button data-open="'+p.id+'" aria-label="'+esc(p.name)+'"><img src="'+img(i)+'" alt="'+esc(p.name)+'"></button>'}).join("");
+  var pick=P.filter(function(p){return p.cake}).concat(P.filter(function(p){return p.top&&!p.cake}),P.filter(function(p){return !p.top&&!p.cake})).slice(0,5);
+  $("#mosaic").innerHTML=pick.map(function(p){return '<button data-open="'+p.id+'" aria-label="'+esc(p.name)+'"><img src="'+img(p.imgs[0])+'" alt="'+esc(p.name)+'"></button>'}).join("");
 }
 
 /* ---------- carrinho UI ---------- */
@@ -534,21 +533,26 @@ $("#cakeFlavor").onchange=cakeUpdate;dEl.onchange=cakeUpdate;
 $("#heroWa").href=wa("Olá! Vi o cardápio da Doces Hadassa e quero fazer um pedido.");
 renderCats();renderMosaic();renderMenu();renderCart();cakeUpdate();
 
-/* ---------- produtos cadastrados pelo painel (Supabase) ---------- */
+/* ---------- cardápio vem do painel (Supabase); a lista acima é só reserva ---------- */
 (function(){
   var API="https://hageflabslpmestwoqak.supabase.co/functions/v1/produtos";
   var okCat={};CATS.forEach(function(c){okCat[c.id]=1});
-  fetch(API).then(function(r){return r.ok?r.json():{products:[]}}).then(function(d){
-    var added=0;
-    (d.products||[]).forEach(function(r){
-      if(!r||!r.name||!r.photo_url||!(r.price>0))return;
-      var id="db-"+r.id;if(byId[id])return;
-      var p={id:id,cat:okCat[r.category]?r.category:"copos",name:r.name,price:Number(r.price),desc:r.description||"",imgs:[r.photo_url],isNew:1};
-      P.push(p);byId[id]=p;added++;
+  fetch(API).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.products||!d.products.length)return;
+    var list=[];
+    d.products.forEach(function(r){
+      if(!r||!r.name||!r.photo_url)return;
+      list.push({id:r.slug||("db-"+r.id),cat:okCat[r.category]?r.category:"copos",name:r.name,
+        price:r.price==null?null:Number(r.price),priceLabel:r.price_label||undefined,desc:r.description||"",
+        imgs:[r.photo_url].concat(r.extra_photos||[]),top:r.top?1:0,isNew:r.is_new?1:0,cake:r.cake?1:0});
     });
-    if(!added)return;
-    try{var s=JSON.parse(localStorage.getItem(KEY)||"{}");Object.keys(s).forEach(function(k){if(k.indexOf("db-")===0&&byId[k]&&s[k]>0)cart[k]=s[k]})}catch(e){}
-    renderMenu();renderCart();
+    if(!list.length)return;
+    P.length=0;Array.prototype.push.apply(P,list);
+    Object.keys(byId).forEach(function(k){delete byId[k]});P.forEach(function(p){byId[p.id]=p});
+    var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+    Object.keys(cart).forEach(function(k){delete cart[k]});
+    Object.keys(saved).forEach(function(k){var p=byId[k];if(p&&p.price!=null&&saved[k]>0)cart[k]=saved[k]});
+    renderMosaic();renderMenu();renderCart();
   }).catch(function(){});
 })();
 })();

@@ -319,7 +319,7 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
 .install-bar img { width: 44px; height: 44px; border-radius: 12px; background: #fff; flex: none; }
 .install-bar div { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; }
 .install-bar div > b { display: block; font-size: 15px; }
-@media (max-width: 720px) { #productsBtn .lbl { display: inline !important; } #productsBtn { width: auto; padding: 0 14px; gap: 6px; } }
+@media (max-width: 720px) { #productsBtn .lbl, #siteBtn .lbl { display: inline !important; } #productsBtn, #siteBtn { width: auto; padding: 0 14px; gap: 6px; } }
 .install-bar .go-in { background: #fff; color: var(--ink); border: 0; border-radius: 12px; min-height: 42px; padding: 0 16px; font-weight: 800; font-size: 14px; flex: none; }
 .install-bar .x { background: transparent; border: 0; color: #fff; opacity: .7; width: 32px; height: 32px; flex: none; font-size: 20px; line-height: 1; }
 </style>
@@ -345,6 +345,7 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
     <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V9M12 6.5c-.8-.8-.8-2 0-3 .8 1 .8 2.2 0 3Z"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-menu-site" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol>
   </defs>
 </svg>
 
@@ -366,6 +367,7 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
         </div>
       </div>
       <button class="icon-btn" id="soundBtn" aria-pressed="false"><svg class="i"><use href="#i-bell-off"/></svg><span class="lbl">Som desligado</span></button>
+      <a class="icon-btn" id="siteBtn" href="https://cardapio-doces-hadassa.vercel.app/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg class="i"><use href="#i-menu-site"/></svg><span class="lbl">Ver cardápio</span></a>
       <button class="icon-btn" id="productsBtn"><svg class="i"><use href="#i-cake"/></svg><span class="lbl">Produtos</span></button>
       <button class="icon-btn" id="settingsBtn"><svg class="i"><use href="#i-plug"/></svg><span class="lbl">Conexões</span></button>
     </div>
@@ -991,7 +993,8 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
         <img src="${esc(p.photo_url || "")}" alt="" loading="lazy">
         <span><b>${esc(p.name)}</b><small>${esc(pcatName(p.category))} · ${p.active ? "no cardápio" : "escondido"}</small></span>
         <span class="pr">${p.price == null ? esc(p.price_label || "Sob consulta") : fmt.format(p.price)}</span></button>`).join("");
-    view.innerHTML = `<button class="go accept" data-pact="new">${icon("i-plus")}Cadastrar produto</button>
+    view.innerHTML = `<div class="acts" style="flex-wrap:wrap"><button class="go accept" data-pact="new" style="flex:1 1 200px">${icon("i-plus")}Cadastrar produto</button>
+      <a class="go" href="https://cardapio-doces-hadassa.vercel.app/" target="_blank" rel="noopener" style="flex:1 1 160px;text-decoration:none">${icon("i-menu-site")}Ver cardápio</a></div>
       <p class="hint">${icon("i-info")}<span>Aqui você edita o cardápio <b>cardapio-doces-hadassa.vercel.app</b>. O que mudar aparece no site em até 1 minuto.</span></p>
       ${!prod.loaded ? `<div class="pempty">Carregando produtos…</div>` : items ? `<div class="plist">${items}</div>` : `<div class="pempty">Nenhum produto cadastrado ainda.<br>Toque em <b>Cadastrar produto</b> para começar.</div>`}`;
   }

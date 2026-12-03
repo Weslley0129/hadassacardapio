@@ -987,17 +987,6 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
   function renderProdList() {
     $("#prodTitle").textContent = "Produtos";
     const view = $("#prodView");
-    if (!state.key) {
-      view.innerHTML = `<p class="hint">${icon("i-info")}<span>Digite a senha do painel <b>uma vez</b>. Este celular guarda a senha e, nas próximas vezes, os produtos abrem direto.</span></p>
-        <label class="field">Senha do painel
-          <input id="pKey" type="password" autocomplete="current-password" placeholder="a mesma chave do painel (PANEL_KEY)">
-        </label>
-        <label class="chk"><input type="checkbox" id="pShow">Mostrar senha</label>
-        <button class="go accept" data-pact="login">${icon("i-check")}Entrar e ver os produtos</button>
-        <p id="pLoginMsg"></p>`;
-      setTimeout(() => $("#pKey") && $("#pKey").focus(), 80);
-      return;
-    }
     const items = prod.list.map((p) => `<button class="pitem${p.active ? "" : " off"}" data-pedit="${esc(p.id)}">
         <img src="${esc(p.photo_url || "")}" alt="" loading="lazy">
         <span><b>${esc(p.name)}</b><small>${esc(pcatName(p.category))} · ${p.active ? "no cardápio" : "escondido"}</small></span>
@@ -1037,7 +1026,6 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
   }
 
   async function loadProducts() {
-    if (!state.key) { prod.loaded = true; return renderProdList(); }
     try { const d = await papi("GET", null, "?all=1"); prod.list = d.products || []; }
     catch (e) { toast("Não carregou os produtos: " + e.message, true); }
     prod.loaded = true; if (!prod.editing) renderProdList();

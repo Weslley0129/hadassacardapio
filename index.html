@@ -1,4 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hadassa Pedidos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Doces Hadassa Pedidos</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -302,6 +312,15 @@ td.r { text-align: right; font-family: var(--f-mono); }
 .pitem.off { opacity: .55; }
 .pempty { text-align: center; color: var(--muted); padding: 26px 10px; border: 1.5px dashed var(--line); border-radius: 16px; font-size: 14px; }
 .danger { color: #c62828; }
+
+/* ---------- App no celular ---------- */
+.install-bar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 18px; background: var(--ink); color: #fff; box-shadow: 0 14px 40px rgba(0,0,0,.28); max-width: 520px; margin: 0 auto; }
+.install-bar img { width: 44px; height: 44px; border-radius: 12px; background: #fff; flex: none; }
+.install-bar div { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; }
+.install-bar div > b { display: block; font-size: 15px; }
+@media (max-width: 720px) { #productsBtn .lbl { display: inline !important; } #productsBtn { width: auto; padding: 0 14px; gap: 6px; } }
+.install-bar .go-in { background: #fff; color: var(--ink); border: 0; border-radius: 12px; min-height: 42px; padding: 0 16px; font-weight: 800; font-size: 14px; flex: none; }
+.install-bar .x { background: transparent; border: 0; color: #fff; opacity: .7; width: 32px; height: 32px; flex: none; font-size: 20px; line-height: 1; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -332,11 +351,7 @@ td.r { text-align: right; font-family: var(--f-mono); }
   <div class="wrap">
     <div class="top-in">
       <div class="brand">
-        <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="23" fill="#e5322d"/>
-          <circle cx="24" cy="24" r="18.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="1.6 2.4" opacity=".75"/>
-          <text x="24" y="30.5" text-anchor="middle" fill="#fff" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="17" letter-spacing="-.5">DH</text>
-        </svg>
+        <img class="seal" src="/icons/icon-192.png" alt="Doces Hadassa" width="48" height="48" style="border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--line)">
         <div style="min-width:0">
           <div class="brand-name">Doces <em>Hadassa</em></div>
           <div class="brand-hi"><span id="hello">Olá, Carol</span><span class="live-dot" id="live">Demonstração</span></div>
@@ -432,6 +447,13 @@ td.r { text-align: right; font-family: var(--f-mono); }
     <div class="sheet-head"><h3 class="t" id="prodTitle">Produtos</h3><button class="close" data-close="products" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div id="prodView" style="display:flex;flex-direction:column;gap:16px"></div>
   </aside>
+</div>
+
+<div class="install-bar" id="installBar" hidden>
+  <img src="/icons/icon-192.png" alt="">
+  <div><b>Instale o app no celular</b><span id="installTxt">Abre direto da tela inicial, como um aplicativo.</span></div>
+  <button class="go-in" id="installGo">Instalar</button>
+  <button class="x" id="installX" aria-label="Agora não">×</button>
 </div>
 
 <div class="toast" id="toast" hidden></div>
@@ -1065,6 +1087,30 @@ td.r { text-align: right; font-family: var(--f-mono); }
     prod.editing = { ...(prod.editing || {}), name: v.name, price: v.price, category: v.category, description: v.description, active: v.active };
     renderProdForm();
   }
+
+
+  /* ---------- App no celular (PWA) ---------- */
+  (function () {
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const bar = $("#installBar"), ua = navigator.userAgent;
+    const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const dismissed = () => Number(store.get("painel.installX") || 0) > Date.now();
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; if (!standalone && !dismissed()) bar.hidden = false; });
+    window.addEventListener("appinstalled", () => { bar.hidden = true; toast("App instalado. Procure \u201cHadassa Pedidos\u201d na tela inicial."); });
+    if (isIOS && !standalone && !dismissed()) {
+      $("#installTxt").innerHTML = "No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.";
+      $("#installGo").textContent = "Como?";
+      bar.hidden = false;
+    }
+    $("#installGo").addEventListener("click", async () => {
+      if (deferred) { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === "accepted") bar.hidden = true; return; }
+      if (isIOS) toast("Toque no ícone Compartilhar (quadrado com seta) e escolha \u201cAdicionar à Tela de Início\u201d.");
+    });
+    $("#installX").addEventListener("click", () => { bar.hidden = true; store.set("painel.installX", String(Date.now() + 7 * 864e5)); });
+    if (location.hash === "#produtos") setTimeout(() => $("#productsBtn").click(), 300);
+  })();
 
   function tickClock() { $("#clock").textContent = new Date().toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" }); }
   setInterval(() => { tickClock(); render(); }, 30000);

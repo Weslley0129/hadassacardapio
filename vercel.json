@@ -1,6 +1,26 @@
 {
   "cleanUrls": true,
   "headers": [
-    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }] }
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, immutable"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "https://doces-hadassa-painel.vercel.app/?v=3#produtos",
+      "permanent": false
+    },
+    {
+      "source": "/editar",
+      "destination": "https://doces-hadassa-painel.vercel.app/?v=3#produtos",
+      "permanent": false
+    }
   ]
 }

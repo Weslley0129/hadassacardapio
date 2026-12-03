@@ -57,6 +57,13 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.05}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;transition:transform .15s,background .15s}
 .btn:active{transform:scale(.97)}
 .btn-wa{background:var(--wa);color:#fff}.btn-wa:hover{background:#188a48}
+.btn-99{background:#ffd200;color:#1a1a1a}.btn-99:hover{background:#ffc400}
+.food99{margin-top:60px;border-radius:28px;background:#ffd200;color:#1a1a1a;padding:36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.food99 h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+.food99 p{margin-top:6px;max-width:52ch}
+.food99 a{background:#1a1a1a;color:#fff;padding:0 24px;min-height:50px;border-radius:14px;font-weight:800;display:inline-flex;align-items:center;text-decoration:none}
+.food99 a:hover{background:#000}
+.alt99{display:block;text-align:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--ink)}
 .btn-ghost{border:1.5px solid rgba(255,255,255,.35);color:#fff}.btn-ghost:hover{background:rgba(255,255,255,.1)}
 .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:14px;color:#d9c0c8}
 .facts b{color:#fff}
@@ -200,7 +207,7 @@ footer b{color:#fff;font-family:var(--display);font-size:18px}
   .wrap{padding:0 16px}
   .grid{gap:16px}
   .cake .form{padding:26px 20px}
-  .insta{padding:26px 20px}
+  .insta,.food99{padding:26px 20px}
   .two{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -217,8 +224,9 @@ footer b{color:#fff;font-family:var(--display);font-size:18px}
     <div>
       <span class="tag">Cardápio digital</span>
       <h1>Doce de verdade, <em>feito à mão</em> para o seu dia.</h1>
-      <p class="lead">Bolos de pote, potinhos, tortas e bolos de festa. Escolha, monte o pedido e envie pelo WhatsApp em um minuto.</p>
+      <p class="lead">Bolos de pote, potinhos, tortas e bolos de festa. Peça pela 99Food com entrega e pagamento pelo app, ou monte o pedido e envie pelo WhatsApp.</p>
       <div class="cta">
+        <a class="btn btn-99" href="https://oia.99app.com/dlp9/1wbYZe?area=BR" target="_blank" rel="noopener">Pedir na 99Food</a>
         <a class="btn btn-wa" id="heroWa" href="#" target="_blank" rel="noopener">Pedir no WhatsApp</a>
         <a class="btn btn-ghost" href="#menu">Ver cardápio</a>
       </div>
@@ -271,6 +279,14 @@ footer b{color:#fff;font-family:var(--display);font-size:18px}
     </form>
   </section>
 
+  <section class="food99" aria-label="99Food">
+    <div>
+      <h2>Peça pela 99Food</h2>
+      <p>Pague pelo app e receba em casa com o entregador da 99. É só abrir a nossa loja e escolher seus doces.</p>
+    </div>
+    <a href="https://oia.99app.com/dlp9/1wbYZe?area=BR" target="_blank" rel="noopener">Abrir na 99Food</a>
+  </section>
+
   <section class="insta">
     <div>
       <h2>Veja os doces do dia no Instagram</h2>
@@ -283,7 +299,7 @@ footer b{color:#fff;font-family:var(--display);font-size:18px}
 <footer>
   <div class="wrap">
     <div style="display:flex;gap:14px;align-items:center"><img src="img/logo.webp" alt="Logo Doces Hadassa" width="64" height="64" style="border-radius:50%;background:#fff;padding:2px"><div><b>Doces Hadassa</b><br>Doces e bolos desde 2021 · São Paulo</div></div>
-    <div>Pedidos pelo WhatsApp<br>Instagram @doces.hadassa</div>
+    <div><a href="https://oia.99app.com/dlp9/1wbYZe?area=BR" target="_blank" rel="noopener" style="color:inherit">Peça na 99Food</a> · Pedidos pelo WhatsApp<br>Instagram @doces.hadassa</div>
   </div>
 </footer>
 
@@ -305,6 +321,7 @@ footer b{color:#fff;font-family:var(--display);font-size:18px}
   <div class="df">
     <div class="tot"><span>Total dos itens</span><b id="total">R$ 0,00</b></div>
     <a class="btn btn-wa" id="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido no WhatsApp</a>
+    <a class="alt99" href="https://oia.99app.com/dlp9/1wbYZe?area=BR" target="_blank" rel="noopener">Prefere entrega pelo app? Peça na 99Food</a>
     <button class="clear" id="clearCart">Esvaziar pedido</button>
   </div>
 </aside>

@@ -988,8 +988,14 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
     $("#prodTitle").textContent = "Produtos";
     const view = $("#prodView");
     if (!state.key) {
-      view.innerHTML = `<p class="hint">${icon("i-info")}<span>Para cadastrar produtos, conecte o painel ao servidor em <b>Conexões</b> com a chave do painel.</span></p>
-        <button class="go" data-pact="to-settings">${icon("i-plug")}Abrir Conexões</button>`;
+      view.innerHTML = `<p class="hint">${icon("i-info")}<span>Digite a senha do painel <b>uma vez</b>. Este celular guarda a senha e, nas próximas vezes, os produtos abrem direto.</span></p>
+        <label class="field">Senha do painel
+          <input id="pKey" type="password" autocomplete="current-password" placeholder="a mesma chave do painel (PANEL_KEY)">
+        </label>
+        <label class="chk"><input type="checkbox" id="pShow">Mostrar senha</label>
+        <button class="go accept" data-pact="login">${icon("i-check")}Entrar e ver os produtos</button>
+        <p id="pLoginMsg"></p>`;
+      setTimeout(() => $("#pKey") && $("#pKey").focus(), 80);
       return;
     }
     const items = prod.list.map((p) => `<button class="pitem${p.active ? "" : " off"}" data-pedit="${esc(p.id)}">
@@ -1039,7 +1045,9 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
 
   $("#productsBtn").addEventListener("click", () => { prod.editing = null; prod.photo = null; prod.loaded = false; renderProdList(); openOv("products"); loadProducts(); });
 
+  $("#prodView").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "pKey") { e.preventDefault(); $('[data-pact="login"]').click(); } });
   $("#prodView").addEventListener("change", async (e) => {
+    if (e.target.id === "pShow") { $("#pKey").type = e.target.checked ? "text" : "password"; return; }
     if (!e.target.matches("[data-pphoto]")) return;
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if (!f) return;
@@ -1055,6 +1063,24 @@ body:has(.overlay:not([hidden])) .install-bar { display: none !important; }
     const b = e.target.closest("[data-pact]"); if (!b) return;
     const a = b.dataset.pact;
     if (a === "to-settings") { closeOv("products"); $("#settingsBtn").click(); return; }
+    if (a === "login") {
+      const key = $("#pKey").value.trim();
+      if (!key) { $("#pKey").focus(); return; }
+      b.disabled = true; b.textContent = "Entrando…";
+      const old = state.key; state.key = key;
+      try {
+        const d = await papi("GET", null, "?all=1");
+        if (!state.url) state.url = DEFAULT_URL;
+        store.set("painel.url", state.url); store.set("painel.key", key);
+        prod.list = d.products || []; prod.loaded = true; renderProdList();
+        toast("Pronto! Este celular já está liberado para editar o cardápio.");
+        startLive();
+      } catch (err) {
+        state.key = old; b.disabled = false; b.innerHTML = `${icon("i-check")}Entrar e ver os produtos`;
+        $("#pLoginMsg").innerHTML = `<span class="danger">${/inválida|401/.test(err.message) ? "Senha incorreta. Confira e tente de novo." : "Não conectou: " + esc(err.message)}</span>`;
+      }
+      return;
+    }
     if (a === "new") { prod.editing = {}; prod.photo = null; renderProdForm(); setTimeout(() => $("#pName") && $("#pName").focus(), 50); return; }
     if (a === "back") { prod.editing = null; prod.photo = null; renderProdList(); return; }
     if (a === "delete") {

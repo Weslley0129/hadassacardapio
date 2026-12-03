@@ -1,0 +1,1076 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Doces Hadassa Pedidos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Conceito: comanda de confeitaria. Pedidos novos numa faixa de destaque no topo; abaixo, a linha de produção
+   (preparo → prontos → em rota). Cada comanda tem borda picotada e UM botão com o próximo passo. */
+:root {
+  --paper: #ffffff;
+  --ink: #141012;
+  --ink-2: #3b3436;
+  --muted: #7b7174;
+  --line: #ebe6e4;
+  --wash: #f6f4f3;
+  --berry: #e5322d;       /* vermelho morango */
+  --berry-deep: #b51f1a;
+  --berry-tint: #fff0ee;
+  --berry-line: #f8cfca;
+  --ok: #1d7a4b;
+  --amber: #b36a00;
+  --c99: #ffdd00;         /* amarelo 99 */
+  --ckeeta: #00a862;      /* verde Keeta */
+  --t99: #fff6c2;         /* folha 99 */
+  --tkeeta: #dcf4e7;      /* folha Keeta */
+  --f-display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 16px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--paper); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2.5px solid var(--berry); outline-offset: 2px; border-radius: 8px; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1440px; margin: 0 auto; }
+
+/* ---------- Topo ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: 18px; padding-block: 14px 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+.seal { width: 46px; height: 46px; flex: none; }
+.brand-name { font-family: var(--f-display); font-weight: 800; font-size: 26px; line-height: .95; letter-spacing: -.02em; font-variation-settings: "opsz" 96; }
+.brand-name em { font-style: normal; color: var(--berry); }
+.brand-hi { font-size: 13px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.live-dot { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); }
+.live-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.live-dot.on::before { background: var(--ok); box-shadow: 0 0 0 3px rgba(29,122,75,.15); }
+.live-dot.err { color: var(--berry-deep); }
+.live-dot.err::before { background: var(--berry); }
+
+.kpis { display: flex; gap: 6px; align-items: stretch; }
+.kpi { display: flex; flex-direction: column; justify-content: center; padding: 6px 14px; border-radius: 12px; background: var(--wash); min-width: 92px; }
+.kpi small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.kpi b { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.kpi.money { flex-direction: row; align-items: center; gap: 10px; }
+.kpi.money > div { display: flex; flex-direction: column; }
+.eye { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--ink-2); }
+.eye:hover { background: var(--paper); }
+.icon-btn { height: 44px; padding: 0 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; border: 1px solid var(--line); background: var(--paper); }
+.icon-btn:hover { border-color: #d8d0cd; }
+.icon-btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* Linha de produção (resumo + navegação) */
+.flow { display: flex; gap: 4px; padding-block: 0 12px; overflow-x: auto; scrollbar-width: none; }
+.flow::-webkit-scrollbar { display: none; }
+.step { flex: 1 0 auto; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); text-align: left; min-width: 128px; }
+.step .n { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; min-width: 1.2em; font-variant-numeric: tabular-nums; }
+.step .l { font-size: 13px; font-weight: 600; color: var(--ink-2); line-height: 1.15; }
+.step .l small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.step.hot { background: var(--berry); border-color: var(--berry); color: #fff; }
+.step.hot .l, .step.hot .l small { color: #fff; }
+.step[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.step.hot[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--berry-deep); }
+.arrow { align-self: center; color: #cfc6c3; flex: none; }
+
+/* ---------- Barra de filtros ---------- */
+.bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-block: 18px 6px; }
+.seg { display: inline-flex; background: var(--wash); border-radius: 12px; padding: 3px; }
+.seg button { padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 13.5px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(20,16,18,.08), 0 0 0 1px var(--line); }
+.seg button[data-filter="99food"], .seg button[data-filter="keeta"] { display: inline-flex; align-items: center; gap: 7px; }
+.seg button[data-filter="99food"]::before, .seg button[data-filter="keeta"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c99); box-shadow: inset 0 0 0 1px rgba(20,16,18,.15); }
+.seg button[data-filter="keeta"]::before { background: var(--ckeeta); }
+.seg button[data-filter="99food"][aria-pressed="true"] { background: var(--c99); color: #141012; box-shadow: none; }
+.seg button[data-filter="keeta"][aria-pressed="true"] { background: var(--ckeeta); color: #fff; box-shadow: none; }
+.seg button[data-filter="99food"][aria-pressed="true"]::before, .seg button[data-filter="keeta"][aria-pressed="true"]::before { display: none; }
+.ghost-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13.5px; color: var(--berry-deep); }
+.ghost-btn:hover { background: var(--berry-tint); }
+.clock { margin-left: auto; font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
+
+/* ---------- Alerta ---------- */
+.alert { display: none; margin-top: 12px; border-radius: 14px; background: var(--ink); color: #fff; padding: 12px 14px; align-items: center; gap: 12px; }
+.alert.show { display: flex; }
+.alert .ring { width: 30px; height: 30px; border-radius: 50%; background: var(--berry); display: grid; place-items: center; flex: none; animation: ring 1s ease-in-out 4; }
+@keyframes ring { 50% { box-shadow: 0 0 0 8px rgba(229,50,45,.25); } }
+.alert b { font-weight: 700; }
+.alert button { margin-left: auto; white-space: nowrap; background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px; }
+
+/* ---------- Seções ---------- */
+main { padding-block: 4px 48px; }
+.sec-head { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 12px; }
+.sec-head h2 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 28px; letter-spacing: -.02em; line-height: 1; font-variation-settings: "opsz" 72; }
+.sec-head .c { font-family: var(--f-display); font-weight: 700; font-size: 18px; color: var(--muted); }
+.sec-head p { margin: 0 0 0 auto; color: var(--muted); font-size: 13px; }
+.new-zone { border-radius: 22px; background: var(--berry-tint); padding: 16px; }
+.new-zone.calm { background: var(--wash); }
+.new-zone .sec-head { margin: 0 0 14px; }
+.new-zone .sec-head h2 { color: var(--berry-deep); }
+.new-zone.calm .sec-head h2 { color: var(--ink); }
+.grid-new { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.lane { min-width: 0; }
+.lane .sec-head { margin-top: 26px; }
+.lane .sec-head h2 { font-size: 22px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.calm-msg { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 14px; padding: 6px 2px; }
+.calm-msg svg { width: 26px; height: 26px; color: var(--muted); }
+.lane-empty { border: 1.5px dashed var(--line); border-radius: var(--r); padding: 22px 16px; color: var(--muted); font-size: 13.5px; text-align: center; }
+
+/* ---------- Comanda (ticket picotado) ---------- */
+.tk-wrap { filter: drop-shadow(0 0 0.5px rgba(20,16,18,.35)) drop-shadow(0 6px 14px rgba(20,16,18,.07)); }
+.tk { background: var(--paper); border-radius: 0 0 var(--r) var(--r); padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 10px;
+  -webkit-mask: radial-gradient(5px at 50% 0, #0000 97%, #000) 50% 0 / 16px 100% repeat-x;
+          mask: radial-gradient(5px at 50% 0, #0000 97%, #000) 50% 0 / 16px 100% repeat-x; }
+.tk.is-new { box-shadow: inset 0 4px 0 var(--berry); }
+.tk.f-99food { background: var(--t99); }
+.tk.f-keeta { background: var(--tkeeta); }
+.tk.f-99food .lines, .tk.f-keeta .lines { border-top-color: rgba(20,16,18,.14); }
+.tk.f-99food .sla .track, .tk.f-keeta .sla .track { background: rgba(255,255,255,.75); }
+.sheet.f-99food { background: var(--t99); }
+.sheet.f-keeta { background: var(--tkeeta); }
+.sheet.f-99food .receipt, .sheet.f-keeta .receipt, .sheet.f-99food .close, .sheet.f-keeta .close { background: rgba(255,255,255,.8); }
+.sheet.f-99food .timeline div::before, .sheet.f-keeta .timeline div::before { background: rgba(255,255,255,.85); }
+.sheet.f-99food .timeline div.on::before, .sheet.f-keeta .timeline div.on::before { background: var(--berry); }
+.tk-open { display: flex; flex-direction: column; gap: 10px; text-align: left; width: 100%; border-radius: 10px; }
+.tk-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tk-code { font-family: var(--f-mono); font-weight: 600; font-size: 20px; letter-spacing: -.01em; }
+.plat { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px; letter-spacing: .01em; white-space: nowrap; }
+.plat.p99 { background: var(--c99); color: #141012; }
+.plat.pkeeta { background: var(--ckeeta); color: #ffffff; }
+.kind { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); font-weight: 600; margin-left: auto; white-space: nowrap; }
+.kind svg { width: 16px; height: 16px; }
+.who { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.where { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lines { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 4px; }
+.lines li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; font-size: 14px; }
+.lines .q { font-family: var(--f-mono); font-weight: 600; color: var(--berry-deep); }
+.lines .more { color: var(--muted); font-size: 13px; }
+.memo { display: flex; gap: 8px; align-items: flex-start; background: var(--berry-tint); color: var(--berry-deep); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600; }
+.memo svg { width: 16px; height: 16px; margin-top: 1px; }
+.sla { display: flex; align-items: center; gap: 10px; }
+.sla .track { flex: 1; height: 5px; border-radius: 5px; background: var(--wash); overflow: hidden; }
+.sla .fill { height: 100%; border-radius: 5px; background: var(--ok); }
+.sla.warn .fill { background: var(--amber); }
+.sla.late .fill { background: var(--berry); }
+.sla .t { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.sla.late .t { color: var(--berry-deep); font-weight: 600; }
+.tk-foot { display: flex; align-items: center; gap: 10px; padding-top: 2px; flex-wrap: wrap; }
+.tk.is-new .tk-foot .price { flex: 1 0 100%; font-size: 19px; }
+.price { font-family: var(--f-mono); font-weight: 600; font-size: 17px; white-space: nowrap; }
+.go { flex: 1; white-space: nowrap; min-height: 46px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; transition: transform .08s ease, background .15s ease; }
+.go:hover { background: #2a2326; }
+.go:active { transform: scale(.98); }
+.go.accept { background: var(--berry); }
+.go.accept:hover { background: var(--berry-deep); }
+.no { min-height: 46px; padding: 0 12px; border-radius: 12px; font-weight: 600; font-size: 13.5px; color: var(--muted); }
+.no:hover { color: var(--berry-deep); background: var(--berry-tint); }
+.warn-tag { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--berry-deep); }
+.warn-tag svg { width: 15px; height: 15px; }
+
+/* ---------- Histórico ---------- */
+details.hist { margin-top: 34px; border-top: 1px solid var(--line); }
+details.hist summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 18px 0 12px; }
+details.hist summary::-webkit-details-marker { display: none; }
+details.hist summary h2 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
+details.hist summary .c { color: var(--muted); font-weight: 600; }
+details.hist summary .chev { margin-left: auto; transition: transform .2s; color: var(--muted); }
+details.hist[open] summary .chev { transform: rotate(180deg); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; font-weight: 600; color: var(--muted); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--wash); }
+td.r { text-align: right; font-family: var(--f-mono); }
+.st-done { color: var(--ok); font-weight: 700; font-size: 13px; }
+.st-cancel { color: var(--berry-deep); font-weight: 700; font-size: 13px; }
+
+/* ---------- Painel lateral ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(20,16,18,.32); display: flex; justify-content: flex-end; }
+.sheet { width: min(460px, 100%); height: 100%; overflow-y: auto; background: var(--paper); display: flex; flex-direction: column; gap: 18px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) 20px;
+  box-shadow: -20px 0 50px -20px rgba(20,16,18,.35); animation: slide .22s ease-out; }
+@keyframes slide { from { transform: translateX(24px); opacity: .6; } }
+.sheet-head { display: flex; align-items: center; gap: 10px; }
+.sheet-head h3 { margin: 0; font-family: var(--f-mono); font-weight: 600; font-size: 26px; }
+.sheet-head h3.t { font-family: var(--f-display); font-weight: 800; letter-spacing: -.02em; font-size: 28px; }
+.close { margin-left: auto; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--wash); }
+.timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.timeline div { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.timeline div::before { content: ""; height: 5px; border-radius: 5px; background: var(--wash); }
+.timeline div.on { color: var(--ink); }
+.timeline div.on::before { background: var(--berry); }
+.facts { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.receipt { background: var(--wash); border-radius: 14px; padding: 14px 16px; }
+.receipt ul { list-style: none; margin: 0; padding: 0; }
+.receipt li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #ddd5d2; font-size: 14px; }
+.receipt li:last-child { border-bottom: 0; }
+.receipt .q { font-family: var(--f-mono); font-weight: 600; color: var(--berry-deep); }
+.receipt .sub { color: var(--muted); font-size: 12.5px; }
+.receipt .obs { color: var(--berry-deep); font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+.receipt .v { font-family: var(--f-mono); }
+.receipt .sum { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; margin-top: 4px; border-top: 1.5px solid var(--ink); }
+.receipt .sum span:first-child { font-weight: 700; }
+.receipt .sum span:last-child { font-family: var(--f-mono); font-weight: 600; font-size: 20px; }
+.sheet .acts { display: flex; gap: 8px; }
+.sheet .acts .go { min-height: 52px; font-size: 15.5px; }
+.hint { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+.hint svg { width: 16px; height: 16px; margin-top: 2px; }
+.err { font-size: 13px; color: var(--berry-deep); background: var(--berry-tint); border-radius: 12px; padding: 10px 12px; overflow-wrap: anywhere; }
+.reasons { display: grid; gap: 8px; }
+.reasons label { display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.reasons input { accent-color: var(--berry); width: 18px; height: 18px; margin: 0; }
+.reasons label:has(input:checked) { border-color: var(--berry); background: var(--berry-tint); }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.field input { font: inherit; font-weight: 500; font-size: 15px; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px; width: 100%; background: var(--paper); color: var(--ink); }
+.field input:focus { border-color: var(--ink); outline: none; }
+.field small { color: var(--muted); font-weight: 500; }
+.plats { display: grid; gap: 8px; }
+.plats > div { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+.plats .s { margin-left: auto; font-size: 13px; font-weight: 700; }
+.plats .s.ok { color: var(--ok); }
+.plats .s.no { color: var(--amber); }
+.sheet h4 { margin: 4px 0 0; font-family: var(--f-display); font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+.bells { display: grid; gap: 8px; }
+.bell-btn { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-weight: 600; font-size: 14px; text-align: left; }
+.bell-btn span:nth-child(2) { color: var(--muted); font-weight: 500; }
+.bell-btn svg { margin-left: auto; color: var(--berry); }
+.bell-btn:hover { background: var(--wash); }
+.steps-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.steps-list code { font-family: var(--f-mono); font-size: 12px; background: var(--wash); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; max-width: calc(100% - 32px); box-shadow: 0 10px 30px rgba(20,16,18,.25); display: flex; gap: 10px; align-items: center; }
+.toast[hidden] { display: none; }
+.toast svg { color: #7fd8a8; }
+.toast.bad { background: var(--berry-deep); }
+.toast.bad svg { color: #fff; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 1000px) {
+  .lanes { grid-template-columns: minmax(0, 1fr); }
+  .lane { display: none; }
+  .lane.active { display: block; }
+  .lane .sec-head { margin-top: 18px; }
+  .mobile-hide { display: none; }
+  body.focus-lane .new-zone { display: none; }
+}
+@media (max-width: 640px) {
+  .top-in { gap: 10px; }
+  .brand-name { font-size: 23px; }
+  .kpis { width: 100%; }
+  .kpi { flex: 1; min-width: 0; }
+  .icon-btn .lbl { display: none; }
+  .icon-btn { width: 44px; padding: 0; justify-content: center; }
+  .clock { display: none; }
+  .step { min-width: 112px; padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .alert .ring, .sheet { animation: none; } .go { transition: none; } }
+
+/* ---------- Produtos ---------- */
+.field select, .field textarea { font: inherit; font-weight: 500; font-size: 15px; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px; width: 100%; background: var(--paper); color: var(--ink); }
+.field textarea { resize: vertical; min-height: 76px; }
+.field select:focus, .field textarea:focus { border-color: var(--ink); outline: none; }
+.money-in { position: relative; }
+.money-in span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
+.money-in input { padding-left: 40px; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; }
+.photo-box { display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: center; }
+.photo-prev { width: 132px; aspect-ratio: 1; border-radius: 16px; border: 1.5px dashed #d8d0cd; background: var(--wash) center/cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; padding: 8px; }
+.photo-prev.has { border-style: solid; border-color: var(--line); color: transparent; }
+.photo-btns { display: flex; flex-direction: column; gap: 8px; }
+.photo-btns label { min-height: 46px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; border: 1.5px solid var(--line); background: var(--paper); }
+.photo-btns label.cam { background: var(--ink); color: #fff; border-color: var(--ink); }
+.photo-btns input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.chk { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.chk input { width: 20px; height: 20px; accent-color: var(--berry); }
+.plist { display: flex; flex-direction: column; gap: 10px; }
+.pitem { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); text-align: left; width: 100%; }
+.pitem:hover { border-color: #d8d0cd; }
+.pitem img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; background: var(--wash); }
+.pitem b { display: block; font-size: 15px; }
+.pitem small { color: var(--muted); font-size: 12.5px; }
+.pitem .pr { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pitem.off { opacity: .55; }
+.pempty { text-align: center; color: var(--muted); padding: 26px 10px; border: 1.5px dashed var(--line); border-radius: 16px; font-size: 14px; }
+.danger { color: #c62828; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M17.6 13.4C18 14.9 18.6 15.6 21 16H8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 8-3 8"/><path d="M8.7 3.3A6 6 0 0 1 18 8v2"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v5"/></symbol>
+    <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h6l-3-7H8M14 6h3l1.5 8M5.5 17 9 10"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-whisk" viewBox="0 0 24 24"><path d="M12 13c-3-3-5-8-2-10s6 4 4 9M12 13c3-3 5-8 2-10M12 13l-6 8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V9M12 6.5c-.8-.8-.8-2 0-3 .8 1 .8 2.2 0 3Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-in">
+      <div class="brand">
+        <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#e5322d"/>
+          <circle cx="24" cy="24" r="18.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="1.6 2.4" opacity=".75"/>
+          <text x="24" y="30.5" text-anchor="middle" fill="#fff" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="17" letter-spacing="-.5">DH</text>
+        </svg>
+        <div style="min-width:0">
+          <div class="brand-name">Doces <em>Hadassa</em></div>
+          <div class="brand-hi"><span id="hello">Olá, Carol</span><span class="live-dot" id="live">Demonstração</span></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Pedidos hoje</small><b id="kToday">0</b></div>
+        <div class="kpi money">
+          <div><small>Faturado hoje</small><b id="kRevenue">R$ 0</b></div>
+          <button class="eye" id="moneyBtn" aria-pressed="false" aria-label="Esconder faturamento" title="Esconder faturamento"><svg class="i"><use href="#i-eye"/></svg></button>
+        </div>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-pressed="false"><svg class="i"><use href="#i-bell-off"/></svg><span class="lbl">Som desligado</span></button>
+      <button class="icon-btn" id="productsBtn"><svg class="i"><use href="#i-cake"/></svg><span class="lbl">Produtos</span></button>
+      <button class="icon-btn" id="settingsBtn"><svg class="i"><use href="#i-plug"/></svg><span class="lbl">Conexões</span></button>
+    </div>
+    <nav class="flow" id="flow" aria-label="Etapas dos pedidos"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="alert" id="alert" role="status">
+    <span class="ring"><svg class="i" style="color:#fff"><use href="#i-bell"/></svg></span>
+    <span id="alertText"></span>
+    <button id="alertSee">Ver agora</button>
+  </div>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Plataforma">
+      <button data-filter="all" aria-pressed="true">Todas</button>
+      <button data-filter="99food" aria-pressed="false">99Food</button>
+      <button data-filter="keeta" aria-pressed="false">Keeta</button>
+    </div>
+    <button class="ghost-btn" id="testBtn"><svg class="i"><use href="#i-plus"/></svg>Simular pedido</button>
+    <span class="clock" id="clock"></span>
+  </div>
+
+  <section class="new-zone" id="newZone" aria-labelledby="hNew">
+    <div class="sec-head"><h2 id="hNew">Novos pedidos</h2><span class="c" id="cNew"></span><p class="mobile-hide">Aceite para o cliente ser avisado no app</p></div>
+    <div id="newList"></div>
+  </section>
+
+  <div class="lanes" id="lanes"></div>
+
+  <details class="hist" id="hist">
+    <summary><h2>Finalizados</h2><span class="c" id="cHist"></span><svg class="i chev"><use href="#i-down"/></svg></summary>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Pedido</th><th>App</th><th>Cliente</th><th>Hora</th><th>Situação</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table></div>
+  </details>
+</main>
+
+<div class="overlay" id="detail" hidden><aside class="sheet" id="detailSheet" aria-label="Pedido"></aside></div>
+
+<div class="overlay" id="settings" hidden>
+  <aside class="sheet" aria-label="Conexões">
+    <div class="sheet-head"><h3 class="t">Conexões</h3><button class="close" data-close="settings" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <p class="hint"><svg class="i"><use href="#i-info"/></svg><span>As senhas da 99Food e da Keeta ficam guardadas no servidor. Aqui você só informa o endereço do servidor e a chave do painel.</span></p>
+    <label class="field">Endereço do servidor
+      <input id="cfgUrl" type="url" placeholder="https://seu-projeto.supabase.co" autocomplete="off">
+      <small>Supabase › Project Settings › API › Project URL</small>
+    </label>
+    <label class="field">Chave do painel
+      <input id="cfgKey" type="password" placeholder="valor de PANEL_KEY" autocomplete="off">
+    </label>
+    <div class="acts">
+      <button class="go accept" id="cfgSave">Salvar e conectar</button>
+      <button class="no" id="cfgDemo">Voltar à demonstração</button>
+    </div>
+    <div id="cfgMsg"></div>
+    <h4>Plataformas</h4>
+    <div class="plats" id="plats"></div>
+    <h4>Campainhas</h4>
+    <p class="hint"><svg class="i"><use href="#i-info"/></svg><span>Cada app tem um toque diferente, para saber de onde veio o pedido sem olhar a tela.</span></p>
+    <div class="bells">
+      <button class="bell-btn" data-bell="99food"><span class="plat p99">99Food</span><span>plim-plim</span><svg class="i"><use href="#i-bell"/></svg></button>
+      <button class="bell-btn" data-bell="keeta"><span class="plat pkeeta">Keeta</span><span>dlin-dlon-dlin</span><svg class="i"><use href="#i-bell"/></svg></button>
+    </div>
+    <h4>Para receber pedidos reais</h4>
+    <ol class="steps-list">
+      <li>Pegue o <code>app_id</code> e o <code>app_secret</code> do seu app em Gerenciamento de aplicativo, no portal da 99Food.</li>
+      <li>Cadastre como secrets no Supabase: <code>N99_APP_ID</code>, <code>N99_APP_SECRET</code>, <code>PANEL_KEY</code>. Quem entrega (motoboy da loja ou entregador da 99) vem de cada pedido.</li>
+      <li>Cadastre o webhook <code>/functions/v1/od-webhook?platform=keeta</code> e <code>?platform=99food</code>.</li>
+      <li>Autorize a loja no app parceiro (Keeta: Merchant Management › App Activation).</li>
+      <li>Faça um pedido de teste e aceite por aqui.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="overlay" id="products" hidden>
+  <aside class="sheet" aria-label="Produtos">
+    <div class="sheet-head"><h3 class="t" id="prodTitle">Produtos</h3><button class="close" data-close="products" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div id="prodView" style="display:flex;flex-direction:column;gap:16px"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  const STAGES = [
+    { id: "novo", label: "Novos", hint: "aguardando aceite" },
+    { id: "preparo", label: "Em preparo", hint: "na cozinha" },
+    { id: "pronto", label: "Prontos", hint: "esperando coleta" },
+    { id: "rota", label: "Em rota", hint: "a caminho" },
+  ];
+  const LANES = STAGES.slice(1);
+  const STATUS_LABEL = { novo: "Novo", preparo: "Em preparo", pronto: "Pronto", rota: "Em rota", finalizado: "Entregue", cancelado: "Cancelado" };
+  const PLAT = { keeta: { label: "Keeta", cls: "pkeeta" }, "99food": { label: "99Food", cls: "p99" } };
+  const TYPE = { DELIVERY: ["Entrega", "i-moto"], TAKEOUT: ["Retirada", "i-bag"], INDOOR: ["No local", "i-bag"] };
+  const SLA = { novo: 5, preparo: 30, pronto: 15, rota: 40 };
+  // Motivos de recusa de cada plataforma. 99Food: reason_id do endpoint Cancel Order (1080 exige descrição).
+  const CANCEL_99 = [
+    [1010, "Produto esgotado"],
+    [1020, "Loja fechada hoje"],
+    [1030, "Loja muito ocupada para preparar"],
+    [1040, "Acidente ou falta de energia/água"],
+    [1070, "Cardápio precisa ser atualizado"],
+    [1080, "Outro motivo (descreva abaixo)"],
+  ];
+  const CANCEL_KEETA = [
+    ["UNAVAILABLE_ITEM", "Produto esgotado"],
+    ["CLOSED_RESTAURANT", "Loja fechando"],
+    ["RESTAURANT_WITHOUT_DELIVERY_MAN", "Sem entregador"],
+    ["OUTDATED_MENU", "Cardápio desatualizado"],
+    ["SYSTEMIC_ISSUES", "Problema no sistema"],
+  ];
+  const cancelList = (o) => (o && o.platform === "99food" ? CANCEL_99 : CANCEL_KEETA);
+
+  const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  const $ = (s) => document.querySelector(s);
+  const icon = (id, cls) => `<svg class="i${cls ? " " + cls : ""}"><use href="#${id}"/></svg>`;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+  };
+
+  const DEFAULT_URL = "https://hageflabslpmestwoqak.supabase.co";
+  const state = {
+    mode: "demo", url: store.get("painel.url") || DEFAULT_URL, key: store.get("painel.key") || "",
+    orders: [], filter: "all", stage: "novo", seen: new Set(), platforms: { keeta: false, "99food": false },
+    sound: false, hideMoney: store.get("painel.hideMoney") === "1", error: "", openId: null, cancelFor: null, declineFor: null,
+    deliveryMode: "own", // "own" = motoboy da loja; "platform" = entregador da 99 (vem do servidor)
+  };
+  const money = (v) => (state.hideMoney ? "R$ ••••" : fmt.format(Number(v) || 0));
+
+  // ---------- Demonstração ----------
+  const MENU = [
+    ["Caixa 12 brigadeiros gourmet", 42], ["Bolo de pote Ninho com morango", 16.9], ["Brownie recheado", 12.5], ["Torta de limão (fatia)", 14.9],
+    ["Pudim de leite inteiro", 54.9], ["Bombom de morango na travessa", 39.9], ["Cone trufado", 11.9], ["Palha italiana", 8.5],
+    ["Bolo de cenoura com chocolate 1 kg", 49.9], ["Cento de docinhos sortidos", 129], ["Cheesecake frutas vermelhas (fatia)", 17.9], ["Coxinha de morango", 9.9],
+  ];
+  const NAMES = ["Mariana Souza", "João Pedro", "Ana Clara", "Rafael Moura", "Beatriz Lima", "Lucas Ferreira", "Camila Rocha", "Thiago Alves", "Juliana Costa", "Pedro Henrique"];
+  const ADDR = ["Rua Augusta, 1200 · Consolação", "Av. Paulista, 900, ap 42 · Bela Vista", "Rua dos Pinheiros, 310 · Pinheiros", "Rua Vergueiro, 2045 · Vila Mariana", "Av. Ipiranga, 344 · República"];
+  const PAY = ["Pago no app (Pix)", "Pago no app (cartão)", "Dinheiro na entrega · troco para R$ 100", "Cartão na entrega"];
+  const NOTES = ["Escrever “Feliz aniversário, Lívia” no bolo", "Embalar para presente", "Sem granulado, por favor", "Mandar velinha"];
+  let seq = 4810;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function demoOrder(status, minutesAgo) {
+    const items = [];
+    const n = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const [name, price] = pick(MENU); const qty = 1 + Math.floor(Math.random() * 2);
+      items.push({ name, qty, price: +(price * qty).toFixed(2), notes: "", options: [] });
+    }
+    const type = Math.random() < .78 ? "DELIVERY" : "TAKEOUT";
+    seq += 1 + Math.floor(Math.random() * 3);
+    return {
+      id: "demo-" + seq, platform: Math.random() < .5 ? "99food" : "keeta", display_id: String(seq), order_type: type, status,
+      delivery_by: type === "DELIVERY" ? (Math.random() < .5 ? "99" : "loja") : null,
+      codes: type === "TAKEOUT" ? { takeaway: String(1000 + Math.floor(Math.random() * 9000)) } : { handover: String(1000 + Math.floor(Math.random() * 9000)) },
+      cancel_requested: false, customer_name: pick(NAMES), address: type === "DELIVERY" ? pick(ADDR) : null, items,
+      total: +(items.reduce((s, i) => s + i.price, 0) + (type === "DELIVERY" ? 6.99 : 0)).toFixed(2),
+      payment: pick(PAY), notes: Math.random() < .4 ? pick(NOTES) : null, last_error: null,
+      placed_at: new Date(Date.now() - minutesAgo * 60000).toISOString(),
+    };
+  }
+  function seedDemo() {
+    state.orders = [
+      demoOrder("finalizado", 140), demoOrder("finalizado", 110), demoOrder("cancelado", 95), demoOrder("finalizado", 70),
+      demoOrder("rota", 31), demoOrder("pronto", 17), demoOrder("preparo", 26), demoOrder("preparo", 8), demoOrder("novo", 4), demoOrder("novo", 1),
+    ];
+    state.orders[8].notes = NOTES[0];
+    // Exemplos de pedidos do cliente (cancelamento e reembolso) para testar as telas em demonstração.
+    Object.assign(state.orders[6], { platform: "99food", cancel_requested: true, cancel_reason: "Pedi por engano", cancel_reasons: [{ reason: "preparing" }, { reason: "prepared" }] });
+    Object.assign(state.orders[4], { platform: "99food", refund_requested: true, refund_reason: "Veio faltando um item", refund_base_reasons: [{ base_reason_id: "430005", base_reason: "Cliente entendeu errado" }, { base_reason_id: "430008", base_reason: "Outro" }] });
+    state.orders.forEach((o) => { if (o.status !== "novo") state.seen.add(o.id); });
+  }
+
+  // ---------- Som ----------
+  // Campainha de balcão sintetizada: cada toque soma parciais de sino com decaimento natural.
+  let actx = null;
+  function ding(at, freq, vol, decay) {
+    const partials = [[1, 1], [2.0, 0.5], [2.76, 0.32], [5.4, 0.12], [8.9, 0.05]];
+    partials.forEach(([mult, amp]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.value = freq * mult;
+      const d = decay / Math.sqrt(mult);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol * amp, at + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + d + 0.05);
+    });
+  }
+  // 99Food: dois toques agudos e rápidos (plim-plim). Keeta: três toques mais graves e longos (dlin-dlon-dlin).
+  const BELLS = {
+    "99food": [[0, 1568, 0.32, 1.1], [0.18, 1568, 0.28, 1.4]],
+    keeta: [[0, 988, 0.34, 1.6], [0.26, 784, 0.3, 1.6], [0.52, 988, 0.3, 2.0]],
+  };
+  function chime(platform, force) {
+    if (!state.sound && !force) return 0;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const t0 = actx.currentTime + 0.03;
+      (BELLS[platform] || BELLS["99food"]).forEach(([dt, f, v, d]) => ding(t0 + dt, f, v, d));
+    } catch {}
+    return platform === "keeta" ? 1400 : 1100;
+  }
+  function chimeFor(platforms) {
+    let delay = 0;
+    [...new Set(platforms)].forEach((p) => { setTimeout(() => chime(p), delay); delay += 1300; });
+  }
+
+  // ---------- Utilidades ----------
+  const mins = (iso) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  const hhmm = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const code = (o) => "#" + (o.display_id || String(o.external_id || o.id).slice(-5));
+  const visible = () => state.orders.filter((o) => state.filter === "all" || o.platform === state.filter);
+  const byOldest = (a, b) => new Date(a.placed_at) - new Date(b.placed_at);
+  const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia, Carol" : h < 18 ? "Boa tarde, Carol" : "Boa noite, Carol"; };
+  let toastT;
+  function toast(msg, bad) {
+    const t = $("#toast"); t.className = "toast" + (bad ? " bad" : ""); t.innerHTML = icon(bad ? "i-alert" : "i-check") + `<span>${esc(msg)}</span>`; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3800);
+  }
+
+  // Entrega da plataforma: o entregador é da 99 e o andamento chega pelo webhook deliveryStatus.
+  // Quem entrega vem de cada pedido da 99Food (delivery_type): "99" = entregador da 99, "loja" = motoboy da loja.
+  const platformRuns = (o) => o.platform === "99food" && o.delivery_by === "99";
+  function hintFor(o, nx) {
+    if (o.platform === "99food" && nx.act === "dispatch") return "Pede o nome e o telefone do motoboy e avisa a 99Food e o cliente que o pedido saiu.";
+    if (o.platform === "99food" && nx.act === "delivered") {
+      return o.order_type === "TAKEOUT" ? "Confirma na 99Food que o cliente retirou o pedido." : "Avisa a 99Food que o motoboy entregou.";
+    }
+    return `Ao tocar, a ${PLAT[o.platform].label} recebe o novo status e avisa o cliente no app.`;
+  }
+  const courierSaved = () => { try { return JSON.parse(store.get("painel.courier") || "{}"); } catch { return {}; } };
+  // Pedidos do cliente: cancelamento (5 min para responder) e reembolso. Recusar exige escolher um motivo da lista da 99Food.
+  function applyBlocks(o) {
+    let h = "";
+    if (o.warning) h += `<div class="err">${esc(o.warning)}</div>`;
+    const pick = (kind, list, val, txt) => `<div class="reasons" style="margin-top:10px">${list.map((r, i) => `<label><input type="radio" name="dreason" value="${esc(val(r))}" ${i === 0 ? "checked" : ""}>${esc(txt(r))}</label>`).join("")}</div>
+      <div class="acts" style="margin-top:10px"><button class="go accept" data-act="decline-confirm" data-kind="${kind}" data-id="${esc(o.id)}">Recusar ${kind === "cancel" ? "cancelamento" : "reembolso"}</button><button class="no" data-act="decline-back">Voltar</button></div>`;
+    const ask = (kind, yes, no) => `<div class="acts" style="margin-top:10px"><button class="go accept" data-act="${yes}" data-id="${esc(o.id)}">${kind === "cancel" ? "Aceitar cancelamento" : "Aceitar reembolso"}</button><button class="no" data-act="${no}" data-id="${esc(o.id)}">Recusar</button></div>`;
+    if (o.cancel_requested) {
+      const list = o.cancel_reasons || [];
+      h += `<div class="err"><b>O cliente pediu o cancelamento.</b>${o.cancel_reason ? ` Motivo dele: ${esc(o.cancel_reason)}.` : ""} Responda em até 5 minutos; sem resposta, a 99Food recusa sozinha.${state.declineFor === "cancel:" + o.id && list.length ? pick("cancel", list, (r) => r.reason, (r) => r.reason) : ask("cancel", "cancel_yes", "cancel_no")}</div>`;
+    }
+    if (o.refund_requested) {
+      const list = o.refund_base_reasons || [];
+      h += `<div class="err"><b>O cliente pediu reembolso.</b>${o.refund_reason ? ` Motivo dele: ${esc(o.refund_reason)}.` : ""}${state.declineFor === "refund:" + o.id && list.length ? pick("refund", list, (r) => r.base_reason_id, (r) => r.base_reason) : ask("refund", "refund_yes", "refund_no")}</div>`;
+    }
+    return h;
+  }
+  function nextStep(o) {
+    if (platformRuns(o) && (o.status === "pronto" || o.status === "rota")) return null; // a 99 cuida do entregador
+    switch (o.status) {
+      case "novo": return { act: "confirm", label: "Aceitar pedido", cls: "accept" };
+      case "preparo": return { act: "ready", label: "Pedido pronto" };
+      case "pronto": return o.order_type === "TAKEOUT" ? { act: "delivered", label: "Cliente retirou" } : { act: "dispatch", label: "Saiu para entrega" };
+      case "rota": return { act: "delivered", label: "Confirmar entrega" };
+      default: return null;
+    }
+  }
+
+  // ---------- Comanda ----------
+  function ticket(o) {
+    const m = mins(o.placed_at), limit = SLA[o.status] || 30, pct = Math.min(100, (m / limit) * 100);
+    const slaCls = pct >= 100 ? "late" : pct >= 70 ? "warn" : "";
+    const [tLabel, tIcon] = TYPE[o.order_type] || ["", "i-bag"];
+    const items = o.items || [];
+    const shown = items.slice(0, 3).map((i) => `<li><span class="q">${i.qty}x</span><span>${esc(i.name)}</span></li>`).join("");
+    const more = items.length > 3 ? `<li><span></span><span class="more">+ ${items.length - 3} itens</span></li>` : "";
+    const nx = nextStep(o);
+    const waitTxt = o.status === "novo" ? `esperando há ${m} min` : `há ${m} min`;
+    return `<div class="tk-wrap"><article class="tk f-${o.platform}${o.status === "novo" ? " is-new" : ""}">
+      <button class="tk-open" data-open="${esc(o.id)}" aria-label="Abrir pedido ${esc(code(o))} de ${esc(o.customer_name || "cliente")}">
+        <div class="tk-row"><span class="tk-code">${esc(code(o))}</span><span class="plat ${PLAT[o.platform].cls}">${PLAT[o.platform].label}</span><span class="kind">${icon(tIcon)}${tLabel}</span></div>
+        <div><div class="who">${esc(o.customer_name || "Cliente")}</div>${o.address ? `<div class="where">${esc(o.address)}</div>` : ""}</div>
+        <ul class="lines">${shown}${more}</ul>
+        ${o.notes ? `<div class="memo">${icon("i-note")}<span>${esc(o.notes)}</span></div>` : ""}
+      </button>
+      ${o.cancel_requested ? `<div class="warn-tag">${icon("i-alert")}Cliente pediu cancelamento. Responda em até 5 min.</div>` : ""}
+      ${o.refund_requested ? `<div class="warn-tag">${icon("i-alert")}Cliente pediu reembolso</div>` : ""}
+      ${o.warning ? `<div class="warn-tag">${icon("i-alert")}${esc(o.warning)}</div>` : ""}
+      ${o.last_error ? `<div class="warn-tag">${icon("i-alert")}O último envio falhou. Toque para ver.</div>` : ""}
+      <div class="sla ${slaCls}"><div class="track"><div class="fill" style="width:${Math.max(6, pct)}%"></div></div><span class="t">${waitTxt}</span></div>
+      <div class="tk-foot"><span class="price">${money(o.total)}</span>
+        ${o.status === "novo" ? `<button class="no" data-act="cancel" data-id="${esc(o.id)}">Recusar</button>` : ""}
+        ${nx ? `<button class="go ${nx.cls || ""}" data-act="${nx.act}" data-id="${esc(o.id)}">${nx.label}${icon("i-arrow")}</button>` : (platformRuns(o) && (o.status === "pronto" || o.status === "rota")) ? `<span class="warn-tag" style="color:var(--ink-2)">${icon("i-moto")}Entregador da 99 cuida desta entrega</span>` : ""}
+      </div>
+    </article></div>`;
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const list = visible();
+    const today = list.filter((o) => new Date(o.placed_at).toDateString() === new Date().toDateString() && o.status !== "cancelado");
+    $("#kToday").textContent = today.length;
+    $("#kRevenue").textContent = money(today.reduce((s, o) => s + Number(o.total || 0), 0));
+    $("#hello").textContent = greeting();
+
+    const live = $("#live");
+    live.className = "live-dot" + (state.mode === "live" ? (state.error ? " err" : " on") : "");
+    live.textContent = state.mode === "demo" ? "Demonstração" : state.error ? "Sem conexão" : "Recebendo pedidos";
+    $("#testBtn").hidden = state.mode !== "demo";
+
+    $("#flow").innerHTML = STAGES.map((s, i) => {
+      const n = list.filter((o) => o.status === s.id).length;
+      const hot = s.id === "novo" && n > 0;
+      return (i ? `<svg class="i arrow mobile-hide"><use href="#i-arrow"/></svg>` : "") +
+        `<button class="step${hot ? " hot" : ""}" data-stage="${s.id}" aria-current="${state.stage === s.id}"><span class="n">${n}</span><span class="l">${s.label}<small>${s.hint}</small></span></button>`;
+    }).join("");
+
+    const news = list.filter((o) => o.status === "novo").sort(byOldest);
+    $("#newZone").classList.toggle("calm", !news.length);
+    $("#cNew").textContent = news.length ? news.length : "";
+    $("#newList").innerHTML = news.length
+      ? `<div class="grid-new">${news.map(ticket).join("")}</div>`
+      : `<div class="calm-msg">${icon("i-whisk")}<span>Tudo em dia. Quando chegar um pedido, ele aparece aqui${state.sound ? " com som" : ""}.</span></div>`;
+
+    $("#lanes").innerHTML = LANES.map((s) => {
+      const items = list.filter((o) => o.status === s.id).sort(byOldest);
+      return `<section class="lane${state.stage === s.id ? " active" : ""}" aria-label="${s.label}">
+        <div class="sec-head"><h2>${s.label}</h2><span class="c">${items.length}</span></div>
+        <div class="stack">${items.length ? items.map(ticket).join("") : `<div class="lane-empty">Nenhum pedido ${s.hint}.</div>`}</div>
+      </section>`;
+    }).join("");
+    document.body.classList.toggle("focus-lane", state.stage !== "novo");
+
+    const hist = list.filter((o) => o.status === "finalizado" || o.status === "cancelado").sort((a, b) => new Date(b.placed_at) - new Date(a.placed_at));
+    $("#cHist").textContent = hist.length;
+    $("#histBody").innerHTML = hist.length ? hist.map((o) => `<tr data-open="${esc(o.id)}">
+      <td class="mono" style="font-weight:600">${esc(code(o))}</td><td><span class="plat ${PLAT[o.platform].cls}">${PLAT[o.platform].label}</span></td>
+      <td>${esc(o.customer_name || "")}</td><td class="mono">${hhmm(o.placed_at)}</td>
+      <td class="${o.status === "cancelado" ? "st-cancel" : "st-done"}">${STATUS_LABEL[o.status]}</td><td class="r">${money(o.total)}</td></tr>`).join("")
+      : `<tr><td colspan="6" style="color:var(--muted);cursor:default">Os pedidos entregues aparecem aqui.</td></tr>`;
+
+    if (state.openId) renderDetail();
+    renderPlats();
+  }
+
+  function renderDetail() {
+    const o = state.orders.find((x) => x.id === state.openId);
+    if (!o) { closeOv("detail"); return; }
+    const idx = ["novo", "preparo", "pronto", "rota", "finalizado"].indexOf(o.status);
+    const [tLabel] = TYPE[o.order_type] || ["—"];
+    const items = (o.items || []).map((i) => `<li><span class="q">${i.qty}x</span><span>${esc(i.name)}${i.options && i.options.length ? `<div class="sub">${esc(i.options.join(", "))}</div>` : ""}${i.notes ? `<div class="obs">${esc(i.notes)}</div>` : ""}</span><span class="v">${money(i.price)}</span></li>`).join("");
+    const nx = nextStep(o);
+    let actions;
+    if (state.dispatchFor === o.id) {
+      const c = courierSaved();
+      actions = `<h4>Quem vai levar?</h4>
+        <label class="field">Nome do motoboy<input id="courierName" type="text" maxlength="60" value="${esc(c.name || "")}" placeholder="Ex.: Carlos Souza" autocomplete="off"></label>
+        <label class="field">Telefone com DDD<input id="courierPhone" type="tel" maxlength="20" value="${esc(c.phone || "")}" placeholder="(62) 99999-1234" autocomplete="off"><small>A 99Food mostra esses dados ao cliente. Fica salvo neste aparelho para o próximo pedido.</small></label>
+        <div class="acts"><button class="go accept" data-act="dispatch-confirm" data-id="${esc(o.id)}">Saiu para entrega${icon("i-arrow")}</button><button class="no" data-act="dispatch-back">Voltar</button></div>`;
+    } else if (state.cancelFor === o.id) {
+      actions = `<h4>Por que recusar?</h4>
+        <div class="reasons">${cancelList(o).map(([v, l], i) => `<label><input type="radio" name="reason" value="${v}" ${i === 0 ? "checked" : ""}>${l}</label>`).join("")}</div>
+        ${o.platform === "99food" ? `<label class="field">Descrição (obrigatória em “Outro motivo”)<input id="cancelText" type="text" maxlength="120" placeholder="Conte o que aconteceu" autocomplete="off"></label>` : ""}
+        <div class="acts"><button class="go accept" data-act="cancel-confirm" data-id="${esc(o.id)}">Recusar pedido</button><button class="no" data-act="cancel-back">Voltar</button></div>
+        <p class="hint">${icon("i-info")}<span>O cliente é avisado pela ${PLAT[o.platform].label}. Recusas frequentes podem baixar a nota da loja.</span></p>`;
+    } else {
+      actions = `<div class="acts">
+        ${nx ? `<button class="go ${nx.cls || ""}" data-act="${nx.act}" data-id="${esc(o.id)}">${nx.label}${icon("i-arrow")}</button>` : ""}
+        ${o.status === "novo" ? `<button class="no" data-act="cancel" data-id="${esc(o.id)}">Recusar</button>` : ""}
+      </div>${nx ? `<p class="hint">${icon("i-info")}<span>${esc(hintFor(o, nx))}</span></p>` : ""}`;
+    }
+    $("#detailSheet").className = "sheet f-" + o.platform;
+    $("#detailSheet").innerHTML = `
+      <div class="sheet-head"><h3>${esc(code(o))}</h3><span class="plat ${PLAT[o.platform].cls}">${PLAT[o.platform].label}</span>
+        <button class="close" data-close="detail" aria-label="Fechar">${icon("i-x")}</button></div>
+      ${o.status === "cancelado" ? `<div class="err">Pedido cancelado.</div>` : `<div class="timeline">${["Aceito", "Pronto", "Saiu", "Entregue"].map((l, i) => `<div class="${idx > i ? "on" : ""}">${l}</div>`).join("")}</div>`}
+      ${applyBlocks(o)}
+      ${o.last_error ? `<div class="err">O último envio falhou: ${esc(o.last_error)}</div>` : ""}
+      <dl class="facts">
+        <dt>Cliente</dt><dd>${esc(o.customer_name || "—")}</dd>
+        <dt>Tipo</dt><dd>${tLabel}${o.platform === "99food" && o.order_type === "DELIVERY" ? (o.delivery_by === "99" ? " · entregador da 99" : " · motoboy da loja") : ""}</dd>
+        ${o.codes && o.codes.takeaway ? `<dt>Código</dt><dd class="mono">${esc(o.codes.takeaway)} <span style="font-weight:500;color:var(--muted)">(o cliente mostra na retirada)</span></dd>` : ""}
+        ${o.codes && o.codes.handover && o.delivery_by === "99" ? `<dt>Código</dt><dd class="mono">${esc(o.codes.handover)} <span style="font-weight:500;color:var(--muted)">(confira com o entregador)</span></dd>` : ""}
+        ${o.rider && o.rider.name ? `<dt>Entregador</dt><dd>${esc(o.rider.name)}${o.rider.phone ? ` · ${esc(o.rider.phone)}` : ""}</dd>` : ""}
+        ${o.address ? `<dt>Endereço</dt><dd>${esc(o.address)}</dd>` : ""}
+        <dt>Pagamento</dt><dd>${esc(o.payment || "—")}</dd>
+        <dt>Chegou</dt><dd class="mono">${hhmm(o.placed_at)} · há ${mins(o.placed_at)} min</dd>
+      </dl>
+      ${o.notes ? `<div class="memo">${icon("i-note")}<span>${esc(o.notes)}</span></div>` : ""}
+      <div class="receipt"><ul>${items}</ul><div class="sum"><span>Total</span><span>${money(o.total)}</span></div></div>
+      ${actions}`;
+  }
+
+  function renderPlats() {
+    $("#plats").innerHTML = ["99food", "keeta"].map((p) => {
+      const on = state.mode === "live" && !state.error && state.platforms[p];
+      const txt = state.mode === "demo" ? "Simulada" : on ? "Conectada" : "Falta configurar";
+      return `<div><span class="plat ${PLAT[p].cls}">${PLAT[p].label}</span><span class="s ${on ? "ok" : "no"}">${txt}</span></div>`;
+    }).join("");
+  }
+
+  function checkNew() {
+    const fresh = state.orders.filter((o) => o.status === "novo" && !state.seen.has(o.id));
+    if (!fresh.length) return;
+    fresh.forEach((o) => state.seen.add(o.id));
+    const o = fresh[0];
+    $("#alertText").innerHTML = fresh.length > 1
+      ? `<b>${fresh.length} pedidos novos</b> chegaram`
+      : `<b>Pedido ${esc(code(o))}</b> · ${PLAT[o.platform].label} · ${esc(money(o.total))}`;
+    $("#alert").classList.add("show");
+    chimeFor(fresh.map((x) => x.platform));
+    try { document.title = `(${fresh.length}) Novo pedido · Doces Hadassa`; } catch {}
+  }
+
+  const NEXT = { confirm: "preparo", ready: "pronto", dispatch: "rota", delivered: "finalizado" };
+  const DONE = { confirm: "Pedido aceito", ready: "Marcado como pronto", dispatch: "Saiu para entrega", delivered: "Pedido entregue", cancel: "Pedido recusado", cancel_apply: "Resposta enviada", refund_apply: "Resposta enviada" };
+
+  async function act(id, action, extra) {
+    const o = state.orders.find((x) => x.id === id); if (!o) return;
+    if (state.mode === "live") {
+      try {
+        const res = await api("POST", { id, action, ...extra });
+        if (res.error) throw new Error(res.error);
+      } catch (e) { toast("Não enviou: " + e.message, true); return; }
+    }
+    if (action === "cancel_apply") o.cancel_requested = false;
+    else if (action === "refund_apply") o.refund_requested = false;
+    else o.status = action === "cancel" ? (state.mode === "demo" ? "cancelado" : o.status) : NEXT[action];
+    o.last_error = null; state.cancelFor = null;
+    if (action === "cancel" || o.status === "finalizado") closeOv("detail");
+    if (action === "dispatch" && extra && extra.courier) o.rider = { name: extra.courier.name, phone: extra.courier.phone };
+    state.dispatchFor = null;
+    toast(action === "cancel_apply" || action === "refund_apply" ? `${DONE[action]} à ${PLAT[o.platform].label}.`
+      : `${DONE[action]}. A ${PLAT[o.platform].label} avisa o cliente.`);
+    render();
+    if (state.mode === "live") refresh();
+  }
+
+  async function api(method, body) {
+    const res = await fetch(state.url.replace(/\/+$/, "") + "/functions/v1/painel-api", {
+      method, headers: { "Content-Type": "application/json", "x-painel-key": state.key }, body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    return res.ok ? data : { error: data.error || `erro ${res.status}` };
+  }
+  let pollT = null, demoT = null;
+  async function refresh() {
+    if (state.mode !== "live") return;
+    try {
+      const data = await api("GET");
+      if (data.error) throw new Error(data.error);
+      state.orders = data.orders || []; state.platforms = data.platforms || state.platforms; state.deliveryMode = data.delivery_mode || "own"; state.error = "";
+      render(); checkNew();
+    } catch (e) { state.error = e.message || "falha de rede"; render(); }
+  }
+  async function startLive() {
+    state.mode = "live"; state.orders = []; state.seen = new Set(); state.error = "";
+    clearInterval(demoT); clearInterval(pollT);
+    await refresh();
+    state.orders.forEach((o) => state.seen.add(o.id));
+    pollT = setInterval(refresh, 5000);
+  }
+  function startDemo() {
+    state.mode = "demo"; state.error = ""; clearInterval(pollT);
+    seedDemo(); render(); checkNew();
+    clearInterval(demoT);
+    demoT = setInterval(() => {
+      if (state.orders.filter((o) => o.status === "novo").length < 3) { state.orders.push(demoOrder("novo", 0)); render(); checkNew(); }
+    }, 50000);
+  }
+
+  const openOv = (id) => { $("#" + id).hidden = false; };
+  const closeOv = (id) => { $("#" + id).hidden = true; if (id === "detail") { state.openId = null; state.cancelFor = null; state.declineFor = null; state.dispatchFor = null; } };
+
+  document.addEventListener("click", (e) => {
+    if (e.target.classList && e.target.classList.contains("overlay")) { closeOv(e.target.id); return; }
+    const bell = e.target.closest("[data-bell]");
+    if (bell) { chime(bell.dataset.bell, true); return; }
+    const t = e.target.closest("[data-act],[data-open],[data-close],[data-stage],[data-filter]");
+    if (!t) return;
+    if (t.dataset.open) { state.openId = t.dataset.open; state.cancelFor = null; renderDetail(); openOv("detail"); return; }
+    if (t.dataset.close) { closeOv(t.dataset.close); return; }
+    if (t.dataset.stage) {
+      state.stage = t.dataset.stage; render();
+      const target = state.stage === "novo" ? $("#newZone") : $("#lanes");
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (t.dataset.filter) {
+      state.filter = t.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filter === state.filter));
+      render(); return;
+    }
+    const a = t.dataset.act, id = t.dataset.id;
+    if (a === "cancel") { state.openId = id; state.cancelFor = id; renderDetail(); openOv("detail"); return; }
+    if (a === "cancel-back") { state.cancelFor = null; renderDetail(); return; }
+    if (a === "cancel-confirm") {
+      const target = state.orders.find((x) => x.id === id);
+      const list = cancelList(target);
+      const v = (document.querySelector('input[name="reason"]:checked') || {}).value || String(list[0][0]);
+      const found = list.find(([c]) => String(c) === v);
+      const text = (($("#cancelText") || {}).value || "").trim();
+      if (target && target.platform === "99food" && v === "1080" && !text) { toast("Para “Outro motivo”, descreva o que aconteceu.", true); return; }
+      act(id, "cancel", { code: v, reason: text || (found ? found[1] : "Recusado pela loja") }); return;
+    }
+    if (a === "dispatch") {
+      const ord = state.orders.find((x) => x.id === id) || {};
+      if (ord.platform === "99food") { state.openId = id; state.cancelFor = null; state.dispatchFor = id; renderDetail(); openOv("detail"); setTimeout(() => { const f = $("#courierName"); if (f && !f.value) f.focus(); }, 50); return; }
+    }
+    if (a === "dispatch-back") { state.dispatchFor = null; renderDetail(); return; }
+    if (a === "dispatch-confirm") {
+      const name = (($("#courierName") || {}).value || "").trim().replace(/\s+/g, " ");
+      const phone = (($("#courierPhone") || {}).value || "").trim();
+      const digits = phone.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+      if (!name) { toast("Informe o nome do motoboy.", true); return; }
+      if (digits.length < 10 || digits.length > 11) { toast("Telefone com DDD, só números: 10 ou 11 dígitos.", true); return; }
+      store.set("painel.courier", JSON.stringify({ name, phone }));
+      act(id, "dispatch", { courier: { name, phone: digits } }); return;
+    }
+    if (a === "cancel_yes" || a === "refund_yes") { act(id, a === "cancel_yes" ? "cancel_apply" : "refund_apply", { agree: true }); return; }
+    if (a === "cancel_no" || a === "refund_no") {
+      const kind = a === "cancel_no" ? "cancel" : "refund";
+      const ord = state.orders.find((x) => x.id === id) || {};
+      const list = (kind === "cancel" ? ord.cancel_reasons : ord.refund_base_reasons) || [];
+      if (!list.length) {
+        if (kind === "cancel") act(id, "cancel_apply", { agree: false });
+        else toast("A 99Food não enviou motivos para recusar. Responda pelo portal.", true);
+        return;
+      }
+      state.declineFor = kind + ":" + id; renderDetail(); return;
+    }
+    if (a === "decline-back") { state.declineFor = null; renderDetail(); return; }
+    if (a === "decline-confirm") {
+      const kind = t.dataset.kind, v = (document.querySelector('input[name="dreason"]:checked') || {}).value || "";
+      state.declineFor = null;
+      act(id, kind === "cancel" ? "cancel_apply" : "refund_apply", kind === "cancel" ? { agree: false, reason: v } : { agree: false, base_reason_id: v });
+      return;
+    }
+    if (a) act(id, a);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeOv("detail"); closeOv("settings"); closeOv("products"); } });
+
+  function syncMoney() {
+    const b = $("#moneyBtn");
+    b.setAttribute("aria-pressed", state.hideMoney);
+    const label = state.hideMoney ? "Mostrar faturamento" : "Esconder faturamento";
+    b.setAttribute("aria-label", label); b.title = label;
+    b.innerHTML = icon(state.hideMoney ? "i-eye-off" : "i-eye");
+  }
+  $("#moneyBtn").addEventListener("click", () => {
+    state.hideMoney = !state.hideMoney; store.set("painel.hideMoney", state.hideMoney ? "1" : null);
+    syncMoney(); render(); toast(state.hideMoney ? "Valores escondidos" : "Valores visíveis");
+  });
+  function syncSound() {
+    const b = $("#soundBtn");
+    b.setAttribute("aria-pressed", state.sound);
+    b.innerHTML = icon(state.sound ? "i-bell" : "i-bell-off") + `<span class="lbl">${state.sound ? "Som ligado" : "Som desligado"}</span>`;
+  }
+  $("#soundBtn").addEventListener("click", () => { state.sound = !state.sound; syncSound(); if (state.sound) chime("99food"); render(); });
+  $("#alertSee").addEventListener("click", () => {
+    $("#alert").classList.remove("show"); state.stage = "novo"; render();
+    try { document.title = "Doces Hadassa Pedidos"; } catch {}
+    $("#newZone").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#testBtn").addEventListener("click", () => { state.orders.push(demoOrder("novo", 0)); render(); checkNew(); });
+  $("#settingsBtn").addEventListener("click", () => { $("#cfgUrl").value = state.url; $("#cfgKey").value = state.key; $("#cfgMsg").innerHTML = ""; renderPlats(); openOv("settings"); });
+  $("#cfgSave").addEventListener("click", async () => {
+    const url = $("#cfgUrl").value.trim(), key = $("#cfgKey").value.trim();
+    if (!/^https:\/\//.test(url) || !key) { $("#cfgMsg").innerHTML = `<div class="err">Preencha o endereço (começando com https://) e a chave do painel.</div>`; return; }
+    state.url = url; state.key = key; store.set("painel.url", url); store.set("painel.key", key);
+    await startLive();
+    $("#cfgMsg").innerHTML = state.error
+      ? `<div class="err">Não conectou: ${esc(state.error)}. Confira o endereço e a chave. Pelo link do Claude o painel funciona só em demonstração; para pedidos reais use a versão hospedada.</div>`
+      : `<p class="hint">${icon("i-check")}<span>Conectado. Os pedidos atualizam a cada 5 segundos.</span></p>`;
+  });
+  $("#cfgDemo").addEventListener("click", () => { store.set("painel.url", null); store.set("painel.key", null); state.url = ""; state.key = ""; $("#cfgMsg").innerHTML = ""; startDemo(); });
+
+  /* ---------- Produtos: cadastro com foto (anexar ou tirar) e valor ---------- */
+  const PCATS = [["pote", "Bolos de pote"], ["copos", "Potinhos e copos"], ["morango", "Morango"], ["tortas", "Tortas"], ["bolos", "Bolos inteiros"]];
+  const pcatName = (id) => (PCATS.find(([c]) => c === id) || [, "Outros"])[1];
+  const prod = { list: [], editing: null, photo: null, busy: false, loaded: false };
+
+  async function papi(method, body, query) {
+    const base = (state.url || DEFAULT_URL).replace(/\/+$/, "");
+    const res = await fetch(base + "/functions/v1/produtos" + (query || ""), {
+      method, headers: { "Content-Type": "application/json", "x-painel-key": state.key }, body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `erro ${res.status}`);
+    return data;
+  }
+  const parsePrice = (v) => { const n = Number(String(v || "").replace(/[^\d,.]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Math.round(n * 100) / 100; };
+
+  // Recorta no centro em quadrado e reduz para 1080 px (padrão das fotos do cardápio e da 99Food).
+  function squareJpeg(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => {
+        const side = Math.min(im.naturalWidth, im.naturalHeight), out = Math.min(1080, side);
+        const c = document.createElement("canvas"); c.width = c.height = out;
+        const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+        g.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+        URL.revokeObjectURL(url);
+        let q = 0.86, data = c.toDataURL("image/jpeg", q);
+        while (data.length > 2.6e6 && q > 0.5) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+        resolve(data);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Não consegui abrir essa foto. Tente outra (JPG ou PNG).")); };
+      im.src = url;
+    });
+  }
+
+  function renderProdList() {
+    $("#prodTitle").textContent = "Produtos";
+    const view = $("#prodView");
+    if (!state.key) {
+      view.innerHTML = `<p class="hint">${icon("i-info")}<span>Para cadastrar produtos, conecte o painel ao servidor em <b>Conexões</b> com a chave do painel.</span></p>
+        <button class="go" data-pact="to-settings">${icon("i-plug")}Abrir Conexões</button>`;
+      return;
+    }
+    const items = prod.list.map((p) => `<button class="pitem${p.active ? "" : " off"}" data-pedit="${esc(p.id)}">
+        <img src="${esc(p.photo_url || "")}" alt="" loading="lazy">
+        <span><b>${esc(p.name)}</b><small>${esc(pcatName(p.category))} · ${p.active ? "no cardápio" : "escondido"}</small></span>
+        <span class="pr">${fmt.format(p.price)}</span></button>`).join("");
+    view.innerHTML = `<button class="go accept" data-pact="new">${icon("i-plus")}Cadastrar produto</button>
+      <p class="hint">${icon("i-info")}<span>Os produtos cadastrados aqui aparecem no cardápio do site. Na 99Food, cadastre também pelo portal.</span></p>
+      ${!prod.loaded ? `<div class="pempty">Carregando produtos…</div>` : items ? `<div class="plist">${items}</div>` : `<div class="pempty">Nenhum produto cadastrado ainda.<br>Toque em <b>Cadastrar produto</b> para começar.</div>`}`;
+  }
+
+  function renderProdForm() {
+    const p = prod.editing || {};
+    $("#prodTitle").textContent = p.id ? "Editar produto" : "Novo produto";
+    const prev = prod.photo || p.photo_url || "";
+    $("#prodView").innerHTML = `
+      <div class="field">Foto do produto
+        <div class="photo-box">
+          <div class="photo-prev${prev ? " has" : ""}" id="pPrev" style="${prev ? `background-image:url('${esc(prev)}')` : ""}">Sem foto</div>
+          <div class="photo-btns">
+            <label class="cam">${icon("i-camera")}Tirar foto<input type="file" accept="image/*" capture="environment" data-pphoto></label>
+            <label>${icon("i-image")}Anexar da galeria<input type="file" accept="image/*" data-pphoto></label>
+          </div>
+        </div>
+        <small>A foto é recortada em quadrado automaticamente. Use luz natural e fundo limpo.</small>
+      </div>
+      <label class="field">Nome do produto<input id="pName" maxlength="80" value="${esc(p.name || "")}" placeholder="Ex.: Bolo de Pote de Ninho"></label>
+      <label class="field">Valor
+        <div class="money-in"><span>R$</span><input id="pPrice" inputmode="decimal" value="${p.price ? String(p.price.toFixed(2)).replace(".", ",") : ""}" placeholder="0,00"></div>
+      </label>
+      <label class="field">Categoria<select id="pCat">${PCATS.map(([c, n]) => `<option value="${c}"${(p.category || "copos") === c ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="field">Descrição (opcional)<textarea id="pDesc" maxlength="400" placeholder="Ingredientes, tamanho, embalagem…">${esc(p.description || "")}</textarea></label>
+      <label class="chk"><input type="checkbox" id="pActive"${p.active === false ? "" : " checked"}>Mostrar no cardápio do site</label>
+      <div class="acts">
+        <button class="go accept" data-pact="save"${prod.busy ? " disabled" : ""}>${icon("i-check")}${prod.busy ? "Salvando…" : "Salvar produto"}</button>
+        <button class="no" data-pact="back">Voltar</button>
+      </div>
+      ${p.id ? `<button class="no danger" data-pact="delete">Excluir produto</button>` : ""}`;
+  }
+
+  async function loadProducts() {
+    if (!state.key) { prod.loaded = true; return renderProdList(); }
+    try { const d = await papi("GET", null, "?all=1"); prod.list = d.products || []; }
+    catch (e) { toast("Não carregou os produtos: " + e.message, true); }
+    prod.loaded = true; if (!prod.editing) renderProdList();
+  }
+
+  $("#productsBtn").addEventListener("click", () => { prod.editing = null; prod.photo = null; prod.loaded = false; renderProdList(); openOv("products"); loadProducts(); });
+
+  $("#prodView").addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-pphoto]")) return;
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      prod.photo = await squareJpeg(f);
+      const el = $("#pPrev"); el.classList.add("has"); el.style.backgroundImage = `url('${prod.photo}')`;
+    } catch (err) { toast(err.message, true); }
+  });
+
+  $("#prodView").addEventListener("click", async (e) => {
+    const ed = e.target.closest("[data-pedit]");
+    if (ed) { prod.editing = prod.list.find((x) => x.id === ed.dataset.pedit) || null; prod.photo = null; renderProdForm(); return; }
+    const b = e.target.closest("[data-pact]"); if (!b) return;
+    const a = b.dataset.pact;
+    if (a === "to-settings") { closeOv("products"); $("#settingsBtn").click(); return; }
+    if (a === "new") { prod.editing = {}; prod.photo = null; renderProdForm(); setTimeout(() => $("#pName") && $("#pName").focus(), 50); return; }
+    if (a === "back") { prod.editing = null; prod.photo = null; renderProdList(); return; }
+    if (a === "delete") {
+      const p = prod.editing; if (!p || !p.id) return;
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Toque de novo para confirmar a exclusão"; return; }
+      try { await papi("POST", { action: "delete", id: p.id }); prod.list = prod.list.filter((x) => x.id !== p.id); prod.editing = null; renderProdList(); toast("Produto excluído."); }
+      catch (err) { toast("Não excluiu: " + err.message, true); }
+      return;
+    }
+    if (a === "save") {
+      if (prod.busy) return;
+      const p = prod.editing || {};
+      const name = $("#pName").value.trim(), price = parsePrice($("#pPrice").value);
+      if (name.length < 2) { toast("Informe o nome do produto.", true); $("#pName").focus(); return; }
+      if (!(price > 0)) { toast("Informe o valor, por exemplo 23,50.", true); $("#pPrice").focus(); return; }
+      if (!p.id && !prod.photo) { toast("Tire ou anexe uma foto do produto.", true); return; }
+      const body = { action: "save", id: p.id, name, price, category: $("#pCat").value, description: $("#pDesc").value.trim(), active: $("#pActive").checked };
+      if (prod.photo) body.photo = prod.photo;
+      prod.busy = true; renderProdFormKeep(body);
+      try {
+        const d = await papi("POST", body);
+        const i = prod.list.findIndex((x) => x.id === d.product.id);
+        if (i >= 0) prod.list[i] = d.product; else prod.list.unshift(d.product);
+        prod.busy = false; prod.editing = null; prod.photo = null; renderProdList();
+        toast(p.id ? "Produto atualizado." : "Produto cadastrado. Já aparece no cardápio do site.");
+      } catch (err) { prod.busy = false; renderProdFormKeep(body); toast("Não salvou: " + err.message, true); }
+    }
+  });
+  // Re-renderiza o formulário sem perder o que foi digitado.
+  function renderProdFormKeep(v) {
+    prod.editing = { ...(prod.editing || {}), name: v.name, price: v.price, category: v.category, description: v.description, active: v.active };
+    renderProdForm();
+  }
+
+  function tickClock() { $("#clock").textContent = new Date().toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" }); }
+  setInterval(() => { tickClock(); render(); }, 30000);
+  tickClock(); syncMoney(); syncSound();
+  if (state.url && state.key) startLive(); else startDemo();
+})();
+</script>
+
+</body></html>

@@ -372,7 +372,7 @@ var FLAVORS=[
 var $=function(s,r){return (r||document).querySelector(s)};
 var byId={};P.forEach(function(p){byId[p.id]=p});
 var fmt=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
-var img=function(n){return "img/"+n+".webp"};
+var img=function(n){return /^https:\/\//.test(n)?n:"img/"+n+".webp"};
 var wa=function(t){return "https://wa.me/"+WHATS+(t?"?text="+encodeURIComponent(t):"")};
 var norm=function(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -533,6 +533,24 @@ $("#cakeFlavor").onchange=cakeUpdate;dEl.onchange=cakeUpdate;
 
 $("#heroWa").href=wa("Olá! Vi o cardápio da Doces Hadassa e quero fazer um pedido.");
 renderCats();renderMosaic();renderMenu();renderCart();cakeUpdate();
+
+/* ---------- produtos cadastrados pelo painel (Supabase) ---------- */
+(function(){
+  var API="https://hageflabslpmestwoqak.supabase.co/functions/v1/produtos";
+  var okCat={};CATS.forEach(function(c){okCat[c.id]=1});
+  fetch(API).then(function(r){return r.ok?r.json():{products:[]}}).then(function(d){
+    var added=0;
+    (d.products||[]).forEach(function(r){
+      if(!r||!r.name||!r.photo_url||!(r.price>0))return;
+      var id="db-"+r.id;if(byId[id])return;
+      var p={id:id,cat:okCat[r.category]?r.category:"copos",name:r.name,price:Number(r.price),desc:r.description||"",imgs:[r.photo_url],isNew:1};
+      P.push(p);byId[id]=p;added++;
+    });
+    if(!added)return;
+    try{var s=JSON.parse(localStorage.getItem(KEY)||"{}");Object.keys(s).forEach(function(k){if(k.indexOf("db-")===0&&byId[k]&&s[k]>0)cart[k]=s[k]})}catch(e){}
+    renderMenu();renderCart();
+  }).catch(function(){});
+})();
 })();
 </script>
 </body>
